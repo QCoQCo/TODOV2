@@ -42,22 +42,29 @@ const UserEdit=({ title })=>{
     //     setEmail(user.email);
     // },[user])
 
-    const onClickSubmit=()=>{
+    const onClickSubmit=async()=>{
         const userFM={
             username:username?username:user.username,
             nickname:nickname?nickname:user.nickname,
             userId,
-            password:password?password:user.password,
+            password,
             email:email?email:user.email
         };
 
-        fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:4000'}/users`,{
-            method:'PUT',
-            headers: { 'Content-Type': 'application/json;charset=utf-8' },
-            body: JSON.stringify(userFM),
-        }).then(res=>res.json).then(data=>console.log(data));
-        // navigation('/db/user-set');
-        window.location.replace('/db/user-set');
+        try {
+            const res=await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:4000'}/users`,{
+                method:'PUT',
+                headers: { 'Content-Type': 'application/json;charset=utf-8' },
+                body: JSON.stringify(userFM),
+            });
+            const data=await res.json();
+            if(!res.ok)throw new Error(data.error);
+            // 요청이 끝난 뒤에 이동해야 요청이 취소되지 않음
+            window.location.replace('/db/user-set');
+        } catch (error) {
+            console.error('유저 수정 실패',error);
+            alert(error.message||'유저 수정에 실패했습니다.');
+        }
     };
 
     return(
@@ -93,7 +100,7 @@ const UserEdit=({ title })=>{
                             type="text"
                             id="password"
                             value={password}
-                            placeholder={user.password}
+                            placeholder="변경할 때만 입력"
                             onChange={onChangePw}
                         />
                     </div>

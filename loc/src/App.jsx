@@ -22,17 +22,19 @@ const App = () => {
     setTitle(name);
   };
   return (
-    <UseDbData>
-      <BrowserRouter>
-        <Routes>
-          <Route path='/' element={<LayOut title={title} />}>
-            <Route index element={<Main title={getPageName} />} />
-            <Route path='/account/*' element={<AccountRoutes />} />
-            <Route path='/db/*' element={<DbRoutes title={getPageName} />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </UseDbData>
+    <AuthProvider>
+      <UseDbData>
+        <BrowserRouter>
+          <Routes>
+            <Route path='/' element={<LayOut title={title} />}>
+              <Route index element={<Main title={getPageName} />} />
+              <Route path='/account/*' element={<AccountRoutes />} />
+              <Route path='/db/*' element={<DbRoutes title={getPageName} />} />
+            </Route>
+          </Routes>
+        </BrowserRouter>
+      </UseDbData>
+    </AuthProvider>
   )
 };
 

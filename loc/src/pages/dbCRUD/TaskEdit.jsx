@@ -29,20 +29,27 @@ const TaskEdit=({title})=>{
     },[getSpecificTask,id]);
     // console.log(task,task.subject)
 
-    const onClickSubmit=()=>{
+    const onClickSubmit=async()=>{
         const taskFM={
             subject:subject?subject:task.subject,
             memo:memo?memo:task.memo,
             id
         };
 
-        fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:4000'}/tasks`,{
-            method:'PUT',
-            headers: { 'Content-Type': 'application/json;charset=utf-8' },
-            body: JSON.stringify(taskFM),
-        }).then(res=>res.json).then(data=>console.log(data));
-        // navigation('/db/user-set');
-        window.location.replace(`/db/task-set/${task.userId}`);
+        try {
+            const res=await fetch(`${import.meta.env.VITE_API_URL || 'http://localhost:4000'}/tasks`,{
+                method:'PUT',
+                headers: { 'Content-Type': 'application/json;charset=utf-8' },
+                body: JSON.stringify(taskFM),
+            });
+            const data=await res.json();
+            if(!res.ok)throw new Error(data.error);
+            // 요청이 끝난 뒤에 이동해야 요청이 취소되지 않음
+            window.location.replace(`/db/task-set/${task.userId}`);
+        } catch (error) {
+            console.error('작업 수정 실패',error);
+            alert(error.message||'작업 수정에 실패했습니다.');
+        }
     };
 
     return(

@@ -19,23 +19,29 @@ const UserSet = ({ title }) => {
         setIsAdd(!isAdd);
     };
 
+    // 요청이 끝난 뒤에 새로고침해야 요청이 취소되지 않음
+    const requestAndReload = async (method, body) => {
+        try {
+            const res = await fetch(`${API_URL}/users`, {
+                method,
+                headers: { 'Content-Type': 'application/json;charset=utf-8' },
+                body: JSON.stringify(body),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error);
+            window.location.reload();
+        } catch (error) {
+            console.error('요청 실패', error);
+            alert(error.message || '요청에 실패했습니다.');
+        }
+    };
+
     const onDelete = (id) => {
-        fetch(`${API_URL}/users`, {
-            method: 'DELETE',
-            headers: { 'Content-Type': 'application/json;charset=utf-8' },
-            body: JSON.stringify({ id })
-        }).then(res => res.json).then(data => console.log(data));
-        window.location.reload();
+        requestAndReload('DELETE', { id });
     };
 
     const onSubmit = (data) => {
-        // e.preventDefault();
-        fetch(`${API_URL}/users`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json;charset=utf-8' },
-            body: JSON.stringify(data),
-        }).then(res => res.json).then(data => console.log(data));
-        window.location.reload();
+        requestAndReload('POST', data);
     };
 
 
