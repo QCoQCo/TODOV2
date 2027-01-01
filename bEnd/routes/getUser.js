@@ -15,7 +15,7 @@ const getUserRoute=express.Router();
 //     }
 // });
 getUserRoute.get("/getUser", async (req,res)=>{
-    const q="SELECT * FROM users WHERE userId = ?";
+    const q="SELECT id, username, nickname, userId, email FROM users WHERE userId = ?";
     const userId=req.query.userId;
 
     if (!userId) {

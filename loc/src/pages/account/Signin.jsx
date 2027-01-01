@@ -1,12 +1,12 @@
 import { useState, useRef, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
-import { DataContext } from '../../data';
+import { AuthContext, DataContext } from '../../data';
 import './account.css';
 
 const Signin=()=>{
     const navigate=useNavigate();
     const {login}=useContext(DataContext);
+    const {login:authLogin}=useContext(AuthContext);
 
     const idRef=useRef();
     const idErrRef=useRef();
@@ -49,20 +49,12 @@ const Signin=()=>{
             return;
         }
 
-        // 데이터 패치
+        // 서버 인증
         try{
-            const response=await axios.get('/data/users.json');
-            const userData=response.data.users;            
-            const storedUsers=sessionStorage.getItem('users');
-            const sessionUsers=storedUsers?JSON.parse(storedUsers):[];
-            const combinedUsers=[...sessionUsers,...userData];
-
-            const targetUser=combinedUsers.find(
-                user=>user.userId===idValid&&user.password==pwValid
-            );
+            const targetUser=await login(idValid,pwValid);
 
             if(targetUser){
-                login(targetUser);
+                authLogin(targetUser);
                 navigate('/');
             }else{
                 matchErrRef.current.textContent='아이디 또는 비밀번호가 일치하지 않습니다.'

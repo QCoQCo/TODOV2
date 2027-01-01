@@ -93,34 +93,17 @@ export const UseDbData=({children})=>{
         }
     };
 
+    // 성공 시 유저 객체, 아이디/비밀번호 불일치 시 null, 그 외 오류는 throw
     const login=async(userId,password)=>{
         try {
             const res=await axios.post(`${API_URL}/login`,{
                 userId,
                 password
             });
-            if(res.status>=200&&res.status<300){
-                return res.data;
-            }else{
-                console.error('로그인실패');
-                return[];
-            }
+            return res.data;
         } catch (error) {
-            console.log(error);
-        }
-    };
-    
-    const logout=async()=>{
-        try {
-            const res=await axios.post(`${API_URL}/logout`);
-            if(res.status>=200&&res.status<300){
-                return res.data;
-            }else{
-                console.error('로그아웃실패');
-                return[];
-            }
-        } catch (error) {
-            console.log(error);
+            if(error.response?.status===401)return null;
+            throw error;
         }
     };
 
@@ -134,7 +117,7 @@ export const UseDbData=({children})=>{
     // return loading?[]:memoizedDbData;
 
     return(
-        <DataContext.Provider value={{userData,getSpecificUsser,getSpecificTask,getUserTaskData,login,logout}}>
+        <DataContext.Provider value={{userData,getSpecificUsser,getSpecificTask,getUserTaskData,login}}>
             {children}
         </DataContext.Provider>
     )

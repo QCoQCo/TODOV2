@@ -39,37 +39,33 @@ const TaskSet=({title})=>{
 
     // console.log(tasks,taskDone);
 
-    const onClickDone=(id,done)=>{
-        const taskFM={
-            done:!done,
-            id
-        };
+    // 요청이 끝난 뒤에 새로고침해야 요청이 취소되지 않음
+    const requestAndReload=async(method,path,body)=>{
+        try {
+            const res=await fetch(`${API_URL}${path}`,{
+                method,
+                headers: { 'Content-Type': 'application/json;charset=utf-8' },
+                body: JSON.stringify(body),
+            });
+            const data=await res.json();
+            if(!res.ok)throw new Error(data.error);
+            window.location.reload();
+        } catch (error) {
+            console.error('요청 실패',error);
+            alert(error.message||'요청에 실패했습니다.');
+        }
+    };
 
-        fetch(`${API_URL}/doneTask`,{
-            method:'PUT',
-            headers: { 'Content-Type': 'application/json;charset=utf-8' },
-            body: JSON.stringify(taskFM),
-        }).then(res=>res.json).then(data=>console.log(data));
-        window.location.reload();
+    const onClickDone=(id,done)=>{
+        requestAndReload('PUT','/doneTask',{ done:!done, id });
     };
 
     const onDelete=(id)=>{
-        fetch(`${API_URL}/tasks`,{
-            method:'DELETE',
-            headers: { 'Content-Type': 'application/json;charset=utf-8' },
-            body:JSON.stringify({id})
-        }).then(res=>res.json).then(data=>console.log(data));
-        window.location.reload();
+        requestAndReload('DELETE','/tasks',{ id });
     };
 
     const onSubmit=(data)=>{
-        // e.preventDefault();
-        fetch(`${API_URL}/tasks`,{
-            method:'POST',
-            headers: { 'Content-Type': 'application/json;charset=utf-8' },
-            body: JSON.stringify(data),
-        }).then(res=>res.json).then(data=>console.log(data));
-        window.location.reload();
+        requestAndReload('POST','/tasks',data);
     };
 
     return(

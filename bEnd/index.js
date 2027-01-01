@@ -8,6 +8,7 @@ dotenv.config({ path: path.resolve(__dirname, "../.env") });
 import express from "express";
 import cors from 'cors';
 import db from "./config/db.js";
+import { hashPassword } from "./config/password.js";
 // import userRoute from "./routes/user.js";
 // import taskRoute from "./routes/task.js";
 import {userRoute, taskRoute, getUserRoute,logRoute} from "./routes/index.js"; 
@@ -90,14 +91,17 @@ app.get("/",(req,res)=>{
 
 
 //추가
-app.post("/userSignup", (req, res) => {
-    const q = "INSERT INTO users (username, nickname, userId, password, email) VALUES (?)";
-    const values = [req.body.username ?? req.body.name, req.body.nickname, req.body.userId, req.body.password, req.body.email];
-  
-    db.query(q, [values], (err, data) => {
-        if (err) return res.json(err);
-        return res.json(data);
-    });
+app.post("/userSignup", async (req, res) => {
+    const q = "INSERT INTO users (username, nickname, userId, password, email) VALUES (?, ?, ?, ?, ?)";
+
+    try {
+        const values = [req.body.username ?? req.body.name, req.body.nickname, req.body.userId, await hashPassword(req.body.password), req.body.email];
+        const [result] = await db.execute(q, values);
+        return res.json(result);
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: '회원가입에 실패했습니다.' });
+    }
 });
 
 app.listen(PORT, () => {

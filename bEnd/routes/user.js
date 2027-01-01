@@ -1,10 +1,11 @@
 import express,{Router} from 'express';
 import db from "../config/db.js";
+import { hashPassword } from "../config/password.js";
 
 const userRoute=express.Router();
 
 userRoute.get('/users',async(req,res)=>{
-    const q = "SELECT * FROM users";
+    const q = "SELECT id, username, nickname, userId, email FROM users";
 
     try {  
         const[data]=await db.query(q);
@@ -15,40 +16,43 @@ userRoute.get('/users',async(req,res)=>{
     }
 });
 
-userRoute.post("/users", (req, res) => {
-    const q = "INSERT into users (username, nickname, userId, password, email) values (?)";
-    const values = [req.body.username, req.body.nickname, req.body.userId, req.body.password, req.body.email];
-    // console.log(values);
-    db.query(q, [values], (err, data) => {
-        if (err) return res.json(err);
-        return res.json({ message: "작업이 완료되었습니다." });
-    });
-});
+userRoute.post("/users", async (req, res) => {
+    const q = "INSERT into users (username, nickname, userId, password, email) values (?, ?, ?, ?, ?)";
+    const {username,nickname,userId,password,email}=req.body;
 
-userRoute.delete("/users",(req,res)=>{
-    // console.log(req.body.id);
-    const q="DELETE FROM users WHERE id = ?;"
-    const v=req.body.id;
-    db.query(q,v,(err,data)=>{
-        if(err)return res.json(err);
-        return res.json({ message: "작업이 완료되었습니다." });
-    });
-});
-
-userRoute.put("/users", (req, res) => {
-    const q = "UPDATE users SET username = ?, nickname = ?, password = ?, email = ? WHERE userId = ?";
-    const {username,nickname,password,email,userId}=req.body;
-    // console.log(values);
     try {
-        db.query(q, [username,nickname,password,email,userId], (err, data) => {
-        if (err) return res.json(err);
+        await db.execute(q, [username, nickname, userId, await hashPassword(password), email]);
         return res.json({ message: "작업이 완료되었습니다." });
-        });
     } catch (error) {
-        console.error(err);
+        console.error(error);
+        return res.status(500).json({ error: "유저 추가에 실패했습니다." });
+    }
+});
+
+userRoute.delete("/users", async (req,res)=>{
+    const q="DELETE FROM users WHERE id = ?";
+
+    try {
+        await db.execute(q, [req.body.id]);
+        return res.json({ message: "작업이 완료되었습니다." });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "유저 삭제에 실패했습니다." });
+    }
+});
+
+userRoute.put("/users", async (req, res) => {
+    // 비밀번호를 입력하지 않으면 기존 비밀번호를 유지
+    const q = "UPDATE users SET username = ?, nickname = ?, password = COALESCE(?, password), email = ? WHERE userId = ?";
+    const {username,nickname,password,email,userId}=req.body;
+
+    try {
+        await db.execute(q, [username,nickname,password ? await hashPassword(password) : null,email,userId]);
+        return res.json({ message: "작업이 완료되었습니다." });
+    } catch (error) {
+        console.error(error);
         return res.status(500).json({ error: "작업 수정에 실패했습니다." });
     }
-
 });
 // app.post("/userSignup", (req, res) => {
 //     const q = "insert into users (name, nickname, userId, password, email) values (?)";

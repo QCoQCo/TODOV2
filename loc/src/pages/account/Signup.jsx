@@ -1,14 +1,14 @@
 import { useState, useRef, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import axios from "axios";
-import { DataContext } from "../../data";
+import { AuthContext, DataContext } from "../../data";
 import GoogleBtn from "./GoogleBtn";
 import './account.css';
 
 const Signup = ({ managerMD, setIdMd, setPwMd, handleClickUserModal, toGoogleLogin }) => {
     const navigate = useNavigate();
     const { login } = useContext(DataContext);
+    const { login: authLogin } = useContext(AuthContext);
 
     const idRef = useRef();
     const idErrRef = useRef();
@@ -51,20 +51,12 @@ const Signup = ({ managerMD, setIdMd, setPwMd, handleClickUserModal, toGoogleLog
             return;
         }
 
-        // 데이터 패치
+        // 서버 인증
         try {
-            const response = await axios.get('/data/users.json');
-            const userData = response.data.users;
-            const storedUsers = sessionStorage.getItem('users');
-            const sessionUsers = storedUsers ? JSON.parse(storedUsers) : [];
-            const combinedUsers = [...sessionUsers, ...userData];
-
-            const targetUser = combinedUsers.find(
-                user => user.userId === idValid && user.password == pwValid
-            );
+            const targetUser = await login(idValid, pwValid);
 
             if (targetUser) {
-                login(targetUser);
+                authLogin(targetUser);
                 if (managerMD) {
                     handleClickUserModal();
                 }

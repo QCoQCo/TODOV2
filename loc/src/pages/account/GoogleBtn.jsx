@@ -1,11 +1,15 @@
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import {GoogleOAuthProvider,GoogleLogin} from "@react-oauth/google"
 import { jwtDecode } from "jwt-decode"
 import axios from "axios";
+import { AuthContext } from "../../data";
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
 
 const GoogleBtn=()=>{
     const navigate=useNavigate();
+    const {login:authLogin}=useContext(AuthContext);
     const clientId=import.meta.env.VITE_GOOGLE_CLIENT_ID;
     const redirectUrl=import.meta.env.VITE_GOOGLE_REDIRECT_URI;
     const [userInfo,setUserInfo]=useState(null);
@@ -24,14 +28,15 @@ const GoogleBtn=()=>{
         // },{
         //     headers:{accept: `application/json`},
         // });
-        const res=await axios.post(`${import.meta.env.VITE_API_URL}/googleLogin`,{
-            id:user.email,
-            // authCode:credentialRes.code,
-        });
-        if(res.data.length>0){
+        try {
+            const res=await axios.post(`${API_URL}/googleLogin`,{
+                credential:credentialRes.credential,
+                // authCode:credentialRes.code,
+            });
+            authLogin(res.data);
             toMain();
-        }else{
-            console.log('Login Failed');
+        } catch (error) {
+            console.log('Login Failed',error.response?.data??error);
         }
     };
 

@@ -55,51 +55,52 @@ taskRoute.get("/tasks", async (req,res)=>{
     }
 });
 
-taskRoute.post("/tasks", (req, res) => {
-    const q = "INSERT into tasks (subject, memo, userId) values (?)";
-    const values = [req.body.subject, req.body.memo, req.body.userId];
-    // console.log(values);
-    db.query(q, [values], (err, data) => {
-        if (err) return res.json(err);
+taskRoute.post("/tasks", async (req, res) => {
+    const q = "INSERT into tasks (subject, memo, userId) values (?, ?, ?)";
+    const {subject,memo,userId}=req.body;
+
+    try {
+        await db.execute(q, [subject, memo ?? null, userId]);
         return res.json({ message: "작업이 완료되었습니다." });
-    });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "작업 추가에 실패했습니다." });
+    }
 });
 
-taskRoute.delete("/tasks",(req,res)=>{
-    // console.log(req.body.id);
-    const q="DELETE FROM tasks WHERE id = ?;"
-    const v=req.body.id;
-    db.query(q,v,(err,data)=>{
-        if(err)return res.json(err);
+taskRoute.delete("/tasks", async (req,res)=>{
+    const q="DELETE FROM tasks WHERE id = ?";
+
+    try {
+        await db.execute(q, [req.body.id]);
         return res.json({ message: "작업이 완료되었습니다." });
-    });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "작업 삭제에 실패했습니다." });
+    }
 });
 
-taskRoute.put("/tasks", (req, res) => {
+taskRoute.put("/tasks", async (req, res) => {
     const q = "UPDATE tasks SET subject = ?, memo = ? WHERE id = ?";
     const {subject,memo,id}=req.body;
-    // console.log(values);
+
     try {
-        db.query(q, [subject,memo,id], (err, data) => {
-        if (err) return res.json(err);
+        await db.execute(q, [subject, memo ?? null, id]);
         return res.json({ message: "작업이 완료되었습니다." });
-        });
     } catch (error) {
-        console.error(err);
+        console.error(error);
         return res.status(500).json({ error: "작업 수정에 실패했습니다." });
     }
 });
-taskRoute.put("/doneTask", (req, res) => {
+taskRoute.put("/doneTask", async (req, res) => {
     const q = "UPDATE tasks SET done = ? WHERE id = ?";
     const {done,id}=req.body;
-    // console.log(values);
+
     try {
-        db.query(q, [done,id], (err, data) => {
-        if (err) return res.json(err);
+        await db.execute(q, [done ? 1 : 0, id]);
         return res.json({ message: "작업이 완료되었습니다." });
-        });
     } catch (error) {
-        console.error(err);
+        console.error(error);
         return res.status(500).json({ error: "작업 수정에 실패했습니다." });
     }
 });
